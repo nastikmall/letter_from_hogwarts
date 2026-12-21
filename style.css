@@ -1,0 +1,918 @@
+
+/* =====================================
+   ОСНОВНЫЕ НАСТРОЙКИ
+===================================== */
+
+* {
+    box-sizing: border-box;
+}
+
+:root {
+    --night: #070d1d;
+    --gold: #d7b979;
+}
+
+html,
+body {
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    background: var(--night);
+    color: #f5ead5;
+    font-family: "Cormorant Garamond", Georgia, serif;
+    overflow: hidden;
+}
+
+button {
+    font: inherit;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.experience {
+    position: relative;
+    width: 100%;
+    height: 100vh;
+    height: 100dvh;
+    overflow: hidden;
+    background: var(--night);
+}
+
+
+/* =====================================
+   ОБЩИЕ СЦЕНЫ
+===================================== */
+
+.scene {
+    position: absolute;
+
+    width: min(100vw, calc(100dvh * 9 / 16));
+    height: 100%;
+
+    left: 50%;
+    top: 0;
+
+    transform: translateX(-50%);
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+
+    padding:
+        max(24px, env(safe-area-inset-top))
+        20px
+        max(24px, env(safe-area-inset-bottom));
+
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+
+    transition:
+        opacity .8s ease,
+        visibility .8s ease;
+
+    overflow: hidden;
+}
+
+.scene.is-active {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    z-index: 2;
+}
+
+
+/* =====================================
+   СЦЕНА 1. БУКЛЯ
+===================================== */
+
+.scene-flight {
+    padding: 0;
+    background: #070d1d;
+}
+
+.flight-background {
+    position: absolute;
+    z-index: 1;
+
+    inset: -25px;
+
+    width: calc(100% + 50px);
+    height: calc(100% + 50px);
+
+    object-fit: cover;
+    object-position: center;
+
+    filter: blur(13px) brightness(.55);
+
+    transform: scale(1.04);
+
+    transition:
+        opacity 1.2s ease,
+        visibility 1.2s ease;
+}
+
+.flight-video {
+    position: absolute;
+    z-index: 2;
+
+    inset: 0;
+
+    width: 100%;
+    height: 100%;
+
+    object-fit: cover;
+    object-position: center;
+
+    background: #070d1d;
+
+    opacity: 0;
+
+    transition: opacity 1.2s ease;
+
+    pointer-events: none;
+}
+
+.scene-flight.video-playing .flight-video,
+.scene-flight.video-finished .flight-video {
+    opacity: 1;
+}
+
+.scene-flight.video-playing .flight-background,
+.scene-flight.video-finished .flight-background {
+    opacity: 0;
+    visibility: hidden;
+}
+
+.scene-flight.video-error .flight-video {
+    display: none;
+}
+
+.scene-flight.video-error .flight-background {
+    filter: blur(13px) brightness(.55);
+}
+
+.flight-overlay {
+    position: absolute;
+    z-index: 3;
+
+    inset: 0;
+
+    pointer-events: none;
+
+    background: linear-gradient(
+        180deg,
+        rgba(3, 7, 16, .08) 0%,
+        rgba(3, 7, 16, .05) 45%,
+        rgba(3, 7, 16, .58) 100%
+    );
+}
+
+
+/* =====================================
+   НАЧАЛЬНАЯ ЗАСТАВКА
+===================================== */
+
+.intro-screen {
+    position: absolute;
+    z-index: 6;
+
+    inset: 0;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+
+    text-align: center;
+
+    transition:
+        opacity 1s ease,
+        visibility 1s ease;
+}
+
+.scene-flight.video-playing .intro-screen,
+.scene-flight.video-finished .intro-screen,
+.scene-flight.video-error .intro-screen {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+}
+
+.intro-decoration {
+    margin-bottom: 20px;
+
+    color: var(--gold);
+    font-size: 2rem;
+
+    animation: magic-glow 2s infinite alternate;
+}
+
+.video-start {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+
+    padding: 17px 38px;
+
+    color: #f5e8cb;
+    background: rgba(67, 29, 43, .88);
+
+    border: 1px solid var(--gold);
+    border-radius: 3px;
+
+    box-shadow:
+        0 0 25px rgba(215, 185, 121, .18),
+        inset 0 0 12px rgba(215, 185, 121, .08);
+
+    font-family: "IM Fell English", Georgia, serif;
+    font-size: clamp(1.2rem, 5vw, 1.65rem);
+    letter-spacing: .08em;
+
+    cursor: pointer;
+
+    transition:
+        background .3s ease,
+        box-shadow .3s ease,
+        transform .3s ease;
+}
+
+.video-start:active {
+    transform: scale(.96);
+}
+
+.video-start:disabled {
+    opacity: .8;
+    cursor: wait;
+}
+
+.intro-subtitle {
+    margin-top: 20px;
+
+    color: #e2d4bb;
+    font-size: 1rem;
+    letter-spacing: .1em;
+}
+
+@keyframes magic-glow {
+    from {
+        opacity: .5;
+        transform: scale(.9);
+        text-shadow: 0 0 5px var(--gold);
+    }
+
+    to {
+        opacity: 1;
+        transform: scale(1.1);
+        text-shadow: 0 0 22px var(--gold);
+    }
+}
+
+
+/* =====================================
+   НАДПИСИ НА ВИДЕО
+===================================== */
+
+.flight-caption {
+    position: absolute;
+    z-index: 4;
+
+    left: 5%;
+    right: 5%;
+
+    /* Текст находится в нижней части видео */
+    bottom: max(15vh, 55px);
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+
+    text-align: center;
+    text-shadow: 0 2px 18px #000;
+
+    opacity: 0;
+    visibility: hidden;
+
+    transform: translateY(20px);
+
+    pointer-events: none;
+
+    transition:
+        opacity 1.4s ease,
+        transform 1.4s ease,
+        visibility 0s linear 1.4s;
+}
+
+/* Текст появляется при запуске видео
+   и остаётся видимым до перехода к конверту */
+
+.scene-flight.video-playing .flight-caption,
+.scene-flight.video-finished .flight-caption {
+    opacity: 1;
+    visibility: visible;
+
+    transform: translateY(0);
+
+    transition:
+        opacity 1.4s ease,
+        transform 1.4s ease,
+        visibility 0s;
+}
+
+/* Маленькая золотая надпись */
+
+.flight-caption .eyebrow {
+    margin: 0 0 8px;
+
+    color: var(--gold);
+
+    font-family: "IM Fell English", Georgia, serif;
+    font-size: clamp(.7rem, 3vw, .9rem);
+
+    letter-spacing: .16em;
+    text-transform: uppercase;
+}
+
+/* Основной заголовок */
+
+.flight-caption .flight-title {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+
+    width: 100%;
+
+    margin: 10px 0;
+
+    font-family: "IM Fell English", Georgia, serif;
+
+    font-size: clamp(1.8rem, 5.5vw, 3rem);
+    font-weight: 400;
+
+    line-height: 1.15;
+    text-align: center;
+}
+
+.flight-caption .flight-title span {
+    display: block;
+    white-space: nowrap;
+}
+
+/* Нижняя надпись */
+
+.flight-caption .hint {
+    margin: 8px 0 0;
+
+    color: #e8dfd0;
+
+    font-size: clamp(1rem, 4vw, 1.35rem);
+}
+
+
+/* =====================================
+   ПЕЧАТЬ TAP HERE
+===================================== */
+
+.seal-hotspot {
+    position: absolute;
+    z-index: 8;
+
+    left: 50%;
+    top: 39%;
+
+    width: clamp(110px, 30vw, 180px);
+    aspect-ratio: 1;
+
+    transform: translate(-50%, -50%);
+
+    border: 0;
+    border-radius: 50%;
+
+    padding: 0;
+    background: transparent;
+
+    cursor: pointer;
+
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+
+    transition: opacity .7s ease;
+}
+
+.scene-flight.video-finished .seal-hotspot,
+.scene-flight.video-error .seal-hotspot {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+}
+
+
+/* =====================================
+   ЗВЁЗДНЫЙ ФОН
+===================================== */
+
+.stars {
+    position: absolute;
+    inset: 0;
+
+    pointer-events: none;
+    opacity: .6;
+
+    background-image:
+        radial-gradient(1px 1px at 12% 18%, #fff, transparent),
+        radial-gradient(1px 1px at 78% 12%, #fff, transparent),
+        radial-gradient(2px 2px at 65% 35%, #e8d6a8, transparent),
+        radial-gradient(1px 1px at 24% 68%, #fff, transparent),
+        radial-gradient(1px 1px at 88% 76%, #fff, transparent),
+        radial-gradient(1px 1px at 42% 88%, #fff, transparent);
+
+    background-size: 220px 220px;
+}
+
+
+/* =====================================
+   СЦЕНА 2. КОНВЕРТ
+===================================== */
+
+.scene-heading {
+    position: relative;
+    z-index: 1;
+
+    text-align: center;
+
+    margin-bottom: 25px;
+}
+
+.scene-heading h2 {
+    margin: 0;
+
+    font-family: "IM Fell English", Georgia, serif;
+    font-size: clamp(1.35rem, 5.5vw, 2.6rem);
+    font-weight: 400;
+
+    white-space: nowrap;
+}
+.envelope-wrap {
+    position: relative;
+    z-index: 1;
+
+    width: min(86%, 430px);
+
+    perspective: 1000px;
+}
+
+.envelope {
+    position: relative;
+
+    width: 100%;
+    aspect-ratio: 1.52 / 1;
+
+    isolation: isolate;
+
+    filter: drop-shadow(0 22px 28px rgba(0, 0, 0, .45));
+}
+
+.envelope-back {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+
+    background: linear-gradient(145deg, #d7bd91, #9b7952);
+
+    border: 1px solid #e8d5ae;
+    border-radius: 4px;
+}
+
+.letter-preview {
+    position: absolute;
+    z-index: 2;
+
+    left: 8%;
+    right: 8%;
+    bottom: 5%;
+
+    height: 78%;
+
+    padding: 20px 14px;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0;
+
+    overflow: hidden;
+
+    color: #493a2a;
+    text-align: center;
+
+    background: repeating-linear-gradient(
+        0deg,
+        #f1e4c9,
+        #f1e4c9 2px,
+        #ead9b8 3px,
+        #ead9b8 4px
+    );
+
+    box-shadow: 0 2px 9px rgba(0, 0, 0, .2);
+
+    transform: translateY(0);
+
+    transition:
+        transform 1.1s .35s cubic-bezier(.2, .7, .2, 1);
+}
+
+.letter-label {
+    margin: 0;
+    transform: translateY(-15px);
+
+    font-family: "IM Fell English", Georgia, serif;
+    font-size: clamp(1rem, 3vw, 1.25rem);
+    line-height: 1.25;
+
+    text-align: center;
+}
+
+.letter-lines {
+    width: 70%;
+    height: 1px;
+
+    margin: 0 auto 22px;
+    transform: translateY(-15px);
+
+    background: rgba(99, 67, 39, .28);
+
+    box-shadow:
+        0 9px rgba(99, 67, 39, .2),
+        0 18px rgba(99, 67, 39, .2);
+}
+
+.envelope-front {
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+
+    background: linear-gradient(145deg, #c8a77a, #a9855c);
+
+    clip-path: polygon(
+        0 0,
+        50% 58%,
+        100% 0,
+        100% 100%,
+        0 100%
+    );
+
+    border-radius: 4px;
+}
+
+.envelope-flap {
+    position: absolute;
+    inset: 0;
+    z-index: 4;
+
+    background: linear-gradient(160deg, #e1c99f, #b18b61);
+
+    clip-path: polygon(
+        0 0,
+        100% 0,
+        50% 66%
+    );
+
+    transform-origin: top center;
+
+    transition:
+        transform 900ms cubic-bezier(.2, .7, .2, 1);
+
+    backface-visibility: hidden;
+}
+
+.wax-seal {
+    position: absolute;
+    z-index: 5;
+
+    left: 50%;
+    top: 51%;
+
+    transform: translate(-50%, -50%);
+
+    width: 68px;
+    aspect-ratio: 1;
+
+    border: 2px solid #a34a46;
+    border-radius: 50%;
+
+    color: #f0d7a8;
+
+    background: radial-gradient(
+        circle at 35% 30%,
+        #a84343,
+        #641a27 72%
+    );
+
+    box-shadow:
+        0 4px 10px rgba(0, 0, 0, .35),
+        inset 0 0 0 3px rgba(238, 190, 150, .15);
+
+    font-family: "IM Fell English", Georgia, serif;
+    font-size: 1.65rem;
+
+    cursor: pointer;
+
+    transition:
+        opacity .35s,
+        transform .35s;
+}
+
+
+/* =====================================
+   АНИМАЦИЯ ОТКРЫТИЯ КОНВЕРТА
+===================================== */
+
+.envelope.is-open .envelope-flap {
+    transform: rotateX(180deg);
+    z-index: 1;
+}
+
+.envelope.is-open .letter-preview {
+    z-index: 4;
+    transform: translateY(-62%);
+}
+
+.envelope.is-open .wax-seal {
+    opacity: 0;
+
+    transform: translate(-50%, -50%) scale(.5);
+
+    pointer-events: none;
+}
+
+
+/* =====================================
+   ТЕКСТ ПОД КОНВЕРТОМ
+===================================== */
+
+.envelope-instruction {
+    position: relative;
+    z-index: 1;
+
+    margin: 28px 0 0;
+
+    color: #e8d9bd;
+
+    text-align: center;
+    font-size: 1.08rem;
+}
+
+.text-button,
+.restart-button {
+    position: relative;
+    z-index: 2;
+
+    margin-top: 24px;
+    padding: 11px 22px;
+
+    color: #f5e8cb;
+
+    background: rgba(111, 35, 43, .78);
+
+    border: 1px solid #c6a66b;
+    border-radius: 2px;
+
+    letter-spacing: .06em;
+
+    cursor: pointer;
+}
+
+.text-button {
+    animation: fade-in .7s both;
+}
+
+.hidden {
+    display: none;
+}
+
+
+/* =====================================
+   СЦЕНА 3. ОТКРЫТКА
+===================================== */
+
+.scene-card {
+    justify-content: center;
+    gap: 18px;
+}
+
+.card-eyebrow {
+    position: relative;
+    z-index: 1;
+
+    text-align: center;
+}
+
+.card-frame {
+    position: relative;
+    z-index: 1;
+
+    width: min(76%, 360px);
+    aspect-ratio: 3 / 4;
+
+    padding: 3px;
+
+    background: linear-gradient(135deg, #d8c18d, #8b6a3d);
+
+    box-shadow: 0 18px 50px rgba(0, 0, 0, .48);
+
+    animation: card-arrives 1.1s cubic-bezier(.2, .8, .2, 1) both;
+}
+
+.card-image {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    display: block;
+}
+
+.card-placeholder {
+    width: 100%;
+    height: 100%;
+
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+
+    gap: 12px;
+    padding: 18px;
+
+    text-align: center;
+
+    color: #e7e8ce;
+
+    background: radial-gradient(
+        circle at 50% 35%,
+        #78905d,
+        #344d37 75%
+    );
+
+    border: 1px solid rgba(238, 224, 174, .65);
+}
+
+.placeholder-small {
+    font-size: .72rem;
+    letter-spacing: .15em;
+}
+
+.placeholder-big {
+    font-family: "IM Fell English", Georgia, serif;
+    font-size: 3.4rem;
+
+    color: #e8d7a8;
+}
+
+.coming-soon {
+    position: relative;
+    z-index: 1;
+
+    margin: 0;
+
+    text-align: center;
+    line-height: 1.5;
+
+    color: #e8ddc8;
+    font-size: 1rem;
+}
+
+.coming-soon span {
+    color: var(--gold);
+
+    font-family: "IM Fell English", Georgia, serif;
+    font-style: italic;
+    font-size: 1.25rem;
+}
+
+.restart-button {
+    margin-top: 0;
+    background: transparent;
+}
+
+
+/* =====================================
+   АНИМАЦИИ
+===================================== */
+
+@keyframes fade-in {
+    from {
+        opacity: 0;
+        transform: translateY(15px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes card-arrives {
+    from {
+        opacity: 0;
+        transform: translateY(35px) scale(.92);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+
+/* =====================================
+   НЕБОЛЬШИЕ ЭКРАНЫ
+===================================== */
+
+@media (max-height: 650px) {
+
+    .scene-heading {
+        margin-bottom: 18px;
+    }
+
+    .envelope-wrap {
+        width: min(72%, 350px);
+    }
+
+    .envelope-instruction {
+        margin-top: 18px;
+    }
+
+    .card-frame {
+        width: min(48vh, 280px);
+    }
+
+    .scene-card {
+        gap: 10px;
+    }
+
+    .flight-caption {
+        bottom: max(5vh, 30px);
+    }
+
+    .flight-caption .flight-title {
+        font-size: clamp(1.6rem, 5vw, 2.5rem);
+    }
+}
+
+
+/* =====================================
+   УЗКИЕ ТЕЛЕФОНЫ
+===================================== */
+
+@media (max-width: 380px) {
+
+    .flight-caption {
+        left: 3%;
+        right: 3%;
+        bottom: max(7vh, 42px);
+    }
+
+    .flight-caption .flight-title {
+        font-size: clamp(1.7rem, 7vw, 2.3rem);
+    }
+
+    .flight-caption .eyebrow {
+        font-size: .68rem;
+    }
+
+    .flight-caption .hint {
+        font-size: 1rem;
+    }
+
+}
+
+
+/* =====================================
+   МОБИЛЬНАЯ АДАПТАЦИЯ ТЕКСТА
+===================================== */
+
+@media (max-width: 600px) {
+
+    /* Маленькая надпись над заголовком */
+    .flight-caption .eyebrow {
+        font-size: 0.9rem;
+        margin-bottom: 10px;
+    }
+
+    /* Основной заголовок */
+    .flight-caption .flight-title {
+        font-size: 2.2rem;
+        line-height: 1.2;
+        margin: 10px 0;
+    }
+
+    /* Нижняя надпись */
+    .flight-caption .hint {
+        font-size: 1.2rem;
+        margin-top: 10px;
+    }
+
+}
+

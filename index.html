@@ -1,0 +1,204 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1, viewport-fit=cover">
+
+    <meta name="theme-color" content="#070d1d">
+
+    <title>Letter from Hogwarts</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=IM+Fell+English:ital@0;1&display=swap"
+          rel="stylesheet">
+
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+<main class="experience">
+
+    <!-- СЦЕНА 1. БУКЛЯ -->
+
+    <section class="scene scene-flight is-active" id="scene-flight">
+
+        <img
+            class="flight-background"
+            src="assets/hedwig-flight.png"
+            alt=""
+        >
+
+        <video
+            class="flight-video"
+            id="flight-video"
+            muted
+            playsinline
+            webkit-playsinline
+            preload="auto"
+            poster="assets/hedwig-flight.png"
+        >
+            <source
+                src="assets/hedwig-flight.mp4"
+                type="video/mp4"
+            >
+        </video>
+
+        <div class="flight-overlay"></div>
+
+        <div class="intro-screen" id="intro-screen">
+
+            <div class="intro-decoration">✦</div>
+
+            <button
+                class="video-start"
+                id="video-start"
+                type="button"
+            >
+                <span>Tap to begin</span>
+            </button>
+
+            <p class="intro-subtitle">
+                Приготовься к маленькому чуду
+            </p>
+
+        </div>
+
+        <div class="flight-caption" id="flight-caption">
+
+            <p class="eyebrow">
+                Письмо из Хогвартса
+            </p>
+
+            <h1 class="flight-title">
+                <span>Ты получила</span>
+                <span>письмо</span>
+            </h1>
+
+            <p class="hint">
+                Волшебство уже близко...
+            </p>
+
+        </div>
+
+        <button
+            class="seal-hotspot"
+            id="arrive-button"
+            type="button"
+            aria-label="Tap here"
+        ></button>
+
+    </section>
+
+
+    <!-- СЦЕНА 2. КОНВЕРТ -->
+
+    <section class="scene scene-envelope" id="scene-envelope">
+
+        <div class="stars"></div>
+
+        <div class="scene-heading">
+
+            <p class="eyebrow">
+                Хогвартс Школа Чародейства и Волшебства
+            </p>
+
+            <h2>Письмо для тебя</h2>
+
+        </div>
+
+        <div class="envelope-wrap">
+
+            <div class="envelope" id="envelope">
+
+                <div class="envelope-back"></div>
+
+                <div class="letter-preview">
+
+                    <div class="letter-lines"></div>
+
+                    <p class="letter-label">
+                        Дорогая Ксюшенька, это специальная волшебная доставка 
+                        новогодней открытки прямиком из мира магии!
+                    </p>
+
+                </div>
+
+                <div class="envelope-front"></div>
+
+                <div class="envelope-flap"></div>
+
+                <button
+                    class="wax-seal"
+                    id="open-envelope"
+                    type="button"
+                    aria-label="Открыть письмо"
+                >
+                    H
+                </button>
+
+            </div>
+
+        </div>
+
+        <p class="envelope-instruction" id="envelope-instruction">
+            Нажми на печать, чтобы открыть письмо
+        </p>
+
+        <button
+            class="text-button hidden"
+            id="reveal-card"
+            type="button"
+        >
+            Открыть открытку →
+        </button>
+
+    </section>
+
+
+    <!-- СЦЕНА 3. ОТКРЫТКА -->
+
+    <section class="scene scene-card" id="scene-card">
+
+        <div class="stars"></div>
+
+        <div class="card-frame">
+
+            <img src="assets/card.png" alt="Новогодняя открытка" class="card-image">
+
+        </div>
+
+        <p class="coming-soon">
+            P.S. Позже тебя ждет новогодняя видео-открытка
+
+            <br>
+
+            <span>Coming soon ✨</span>
+        </p>
+
+        <button
+            class="restart-button"
+            id="restart"
+            type="button"
+        >
+            Посмотреть еще раз
+        </button>
+
+    </section>
+
+</main>
+
+<audio id="background-music" loop preload="auto">
+    <source src="assets/music.mp3" type="audio/mpeg">
+</audio>
+
+<script src="script.js"></script>
+
+</body>
+</html>
